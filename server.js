@@ -78,6 +78,10 @@ app.post('/api/save', (req, res) => {
 
 app.post('/api/chat', async (req, res) => {
   const { messages, system } = req.body;
+  if (!ANTHROPIC_KEY) {
+    console.error('ERROR: ANTHROPIC_API_KEY is not set');
+    return res.status(500).json({ error: 'ANTHROPIC_API_KEY missing' });
+  }
   try {
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -94,9 +98,13 @@ app.post('/api/chat', async (req, res) => {
       })
     });
     const data = await response.json();
+    if (data.error) {
+      console.error('Anthropic API error:', JSON.stringify(data.error));
+    }
     res.json(data);
   } catch (e) {
-    res.status(500).json({ error: 'שגיאה בתקשורת עם AI' });
+    console.error('Chat fetch error:', e.message);
+    res.status(500).json({ error: e.message });
   }
 });
 

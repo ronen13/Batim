@@ -735,10 +735,10 @@ async function sendMsg() {
       body: JSON.stringify({ messages: chatHistory, system: buildSystemPrompt(cmsData) })
     });
     const data = await res.json();
-    const reply = data.content?.find(b => b.type === 'text')?.text || 'מצטער, לא הצלחתי לענות.';
+    const reply = data.content?.find(b => b.type === 'text')?.text || (data.error ? 'שגיאה: ' + (data.error.message || JSON.stringify(data.error)) : 'מצטער, לא הצלחתי לענות.');
     hideTyping(); addMsg(reply, 'bot');
     chatHistory.push({ role: 'assistant', content: reply });
-  } catch(e) { hideTyping(); addMsg('אירעה שגיאה. אנא נסה שוב.', 'bot'); }
+  } catch(e) { hideTyping(); addMsg('שגיאת רשת: ' + e.message, 'bot'); }
   chatBusy = false;
   document.getElementById('send-btn').disabled = false;
   renderSugs();
